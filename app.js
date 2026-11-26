@@ -166,6 +166,7 @@
   }
 
   let db = loadDb();
+  let serverSync = false;
 
   function loadDb() {
     try {
@@ -196,6 +197,50 @@
       localStorage.setItem(DB_KEY, JSON.stringify(db));
     } catch (error) {
       toast("No se pudo guardar. La imagen puede ser demasiado grande.", "error");
+    }
+    if (serverSync) {
+      fetch("/api/db", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ data: db })
+      }).catch(() => {
+        serverSync = false;
+      });
+    }
+  }
+
+  function normalizePersons() {
+    const usedIds = new Set();
+    db.persons.forEach((person) => {
+      person.department = person.department || "";
+      const value = Number(person.cardId);
+      if (!Number.isInteger(value) || value < 1 || usedIds.has(value)) {
+        let candidate = 1;
+        while (usedIds.has(candidate)) candidate += 1;
+        person.cardId = String(candidate);
+      } else {
+        person.cardId = String(value);
+      }
+      usedIds.add(Number(person.cardId));
+    });
+  }
+
+  async function syncServerDb() {
+    try {
+      const response = await fetch("/api/db");
+      if (!response.ok) return;
+      const payload = await response.json();
+      serverSync = true;
+      if (payload.data && Array.isArray(payload.data.companies) && Array.isArray(payload.data.persons) && Array.isArray(payload.data.users) && payload.data.users.length) {
+        db = payload.data;
+        normalizePersons();
+        localStorage.setItem(DB_KEY, JSON.stringify(db));
+        renderAll();
+        restoreSession();
+      }
+      saveDb();
+    } catch (error) {
+      serverSync = false;
     }
   }
 
@@ -1407,6 +1452,19 @@
       case "new-person":
         if (requireEdit()) openPersonModal();
         break;
+      case "run-sql":
+        fetch("/api/sql/run", { method: "POST" })
+          .then((response) => response.json())
+          .then((payload) => {
+            if (!payload.ok || !payload.data) throw new Error(payload.error || "No se pudo ejecutar.");
+            db = payload.data;
+            normalizePersons();
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+            renderAll();
+            toast("Tablas SQL ejecutadas correctamente.");
+          })
+          .catch((error) => toast(error.message, "error"));
+        break;
       case "edit-company":
         if (requireEdit()) openCompanyModal(id);
         break;
@@ -1487,21 +1545,27 @@
     }
   }
 
+  function restoreSession() {
+    const remembered = localStorage.getItem(REMEMBER_KEY);
+    if (remembered === "true") {
+      localStorage.setItem(REMEMBER_KEY, "usr-jesus");
+    }
+    if (sessionStorage.getItem(SESSION_KEY) === "true") {
+      sessionStorage.setItem(SESSION_KEY, "usr-jesus");
+    }
+    const restoredUser = remembered && remembered !== "true" ? remembered : sessionStorage.getItem(SESSION_KEY);
+    if (restoredUser && db.users.some((user) => user.id === restoredUser)) {
+      sessionStorage.setItem(SESSION_KEY, restoredUser);
+      showApp();
+    } else {
+      sessionStorage.removeItem(SESSION_KEY);
+    }
+  }
+
   function init() {
-    const usedIds = new Set();
-    db.persons.forEach((person) => {
-      person.department = person.department || "";
-      const value = Number(person.cardId);
-      if (!Number.isInteger(value) || value < 1 || usedIds.has(value)) {
-        let candidate = 1;
-        while (usedIds.has(candidate)) candidate += 1;
-        person.cardId = String(candidate);
-      } else {
-        person.cardId = String(value);
-      }
-      usedIds.add(Number(person.cardId));
-    });
+    normalizePersons();
     saveDb();
+    syncServerDb();
 
     $("#loginForm").addEventListener("submit", (event) => {
       event.preventDefault();
@@ -1567,20 +1631,7 @@
       if (event.key === "Escape") closeModal();
     });
 
-    const remembered = localStorage.getItem(REMEMBER_KEY);
-    if (remembered === "true") {
-      localStorage.setItem(REMEMBER_KEY, "usr-jesus");
-    }
-    if (sessionStorage.getItem(SESSION_KEY) === "true") {
-      sessionStorage.setItem(SESSION_KEY, "usr-jesus");
-    }
-    const restoredUser = remembered && remembered !== "true" ? remembered : sessionStorage.getItem(SESSION_KEY);
-    if (restoredUser && db.users.some((user) => user.id === restoredUser)) {
-      sessionStorage.setItem(SESSION_KEY, restoredUser);
-      showApp();
-    } else {
-      sessionStorage.removeItem(SESSION_KEY);
-    }
+    restoreSession();
   }
 
   init();

@@ -1,0 +1,16 @@
+{
+  "name": "carnetizacion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sistema de carnetización con base de datos MySQL o SQLite",
+  "scripts": {
+    "start": "node server.js",
+    "sql:run": "node run-sql.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "mysql2": "^3.24.6"
+  }
+}
