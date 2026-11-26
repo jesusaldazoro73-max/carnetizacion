@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carnetización | Panel de administración</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<section id="loginScreen" class="login-screen">
+  <div class="login-shape login-shape-one" aria-hidden="true"></div>
+  <div class="login-shape login-shape-two" aria-hidden="true"></div>
+  <div class="login-card">
+    <div class="login-brand">
+      <span class="login-brand-icon">C</span>
+      <div>
+        <strong>Carnetización</strong>
+        <span>Gestión de credenciales</span>
+      </div>
+    </div>
+    <h1>Ingresa al sistema</h1>
+    <p class="login-subtitle">Gestiona empresas, diseños y carnets.</p>
+    <form id="loginForm" autocomplete="on">
+      <label class="field">
+        <span>Usuario</span>
+        <input id="loginUser" type="text" placeholder="jesus.aldazoro" autocomplete="username" required>
+      </label>
+      <label class="field">
+        <span>Contraseña</span>
+        <div class="password-field">
+          <input id="loginPass" type="password" placeholder="Ingrese su contraseña" autocomplete="current-password" required>
+          <button id="togglePass" type="button" class="text-btn">Ver</button>
+        </div>
+      </label>
+      <label class="check-field">
+        <input id="rememberMe" type="checkbox">
+        <span>Recordar sesión en este equipo</span>
+      </label>
+      <p id="loginError" class="form-error" role="alert"></p>
+      <button type="submit" class="btn primary block">Ingresar</button>
+    </form>
+  </div>
+</section>
+
+<div id="appScreen" class="app-screen hidden">
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="brand-icon">C</span>
+      <div>
+        <strong>Carnetización</strong>
+        <small>Panel de administración</small>
+      </div>
+    </div>
+    <nav class="topnav" aria-label="Navegación principal">
+      <button type="button" class="nav-btn active" data-action="go-dashboard" data-view="dashboard">Panel</button>
+      <button type="button" class="nav-btn" data-action="go-companies" data-view="empresas">Empresas</button>
+      <button type="button" class="nav-btn" data-action="go-people" data-view="personas">Personas</button>
+      <button type="button" class="nav-btn" data-action="go-print" data-view="imprimir">Imprimir</button>
+      <button type="button" class="nav-btn" data-action="go-users" data-view="usuarios" data-owner-only>Usuarios</button>
+    </nav>
+    <div class="topbar-user">
+      <span class="user-avatar">AD</span>
+      <div>
+        <strong>Admin</strong>
+        <small>Administrador</small>
+      </div>
+      <button type="button" class="btn ghost small" data-action="logout">Salir</button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <section id="view-dashboard" class="view active">
+      <div class="hero-panel">
+        <div>
+          <span class="eyebrow">SISTEMA DE CARNETIZACIÓN</span>
+          <h1>Todo listo para emitir credenciales</h1>
+          <p>Carga el diseño de cada empresa, registra a las personas y genera sus carnets listos para imprimir.</p>
+          <div class="hero-actions">
+            <button type="button" class="btn primary" data-action="go-print">Imprimir carnet</button>
+            <button type="button" class="btn secondary" data-action="new-person">Nuevo carnet</button>
+            <button type="button" class="btn ghost" data-action="go-companies">Ver empresas</button>
+          </div>
+        </div>
+        <div class="hero-card" aria-hidden="true">
+          <div class="hero-card-line"></div>
+          <span class="hero-card-chip"></span>
+          <div class="hero-card-avatar"></div>
+          <div class="hero-card-text">
+            <span></span>
+            <strong></strong>
+            <small></small>
+          </div>
+        </div>
+      </div>
+
+      <div id="stats" class="stats-grid"></div>
+
+      <div class="two-column">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Empresas recientes</h2>
+              <p>Accede rápido a sus diseños y colaboradores.</p>
+            </div>
+            <button type="button" class="btn ghost small" data-action="go-companies">Ver todas</button>
+          </div>
+          <div id="recentCompanies" class="compact-list"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Accesos rápidos</h2>
+              <p>Las tareas más habituales en un clic.</p>
+            </div>
+          </div>
+          <div class="quick-grid">
+            <button type="button" class="quick-card" data-action="new-company" data-edit-only>
+              <span class="quick-icon">+</span>
+              <strong>Nueva empresa</strong>
+              <small>Registra una organización</small>
+            </button>
+            <button type="button" class="quick-card" data-action="new-person" data-edit-only>
+              <span class="quick-icon">+</span>
+              <strong>Nueva persona</strong>
+              <small>Asigna cargo y empresa</small>
+            </button>
+            <button type="button" class="quick-card" data-action="go-companies">
+              <span class="quick-icon">D</span>
+              <strong>Diseñar carnet</strong>
+              <small>Sube tu diseño en PNG</small>
+            </button>
+            <button type="button" class="quick-card" data-action="go-print">
+              <span class="quick-icon">P</span>
+              <strong>Imprimir</strong>
+              <small>Genera frente y reverso</small>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-empresas" class="view">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">CATÁLOGO</span>
+          <h1>Empresas</h1>
+          <p>Administra los datos y el diseño del carnet de cada organización.</p>
+        </div>
+        <button type="button" class="btn primary" data-action="new-company" data-edit-only>+ Nueva empresa</button>
+      </div>
+      <div class="toolbar">
+        <label class="search-box">
+          <span class="search-icon">⌕</span>
+          <input id="companySearch" type="search" placeholder="Buscar por nombre, RUC o sector">
+        </label>
+        <span id="companyCount" class="count-badge"></span>
+      </div>
+      <div id="companiesGrid" class="company-grid"></div>
+    </section>
+
+    <section id="view-personas" class="view">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">REGISTRO</span>
+          <h1>Personas</h1>
+          <p>Registra al colaborador, su cargo y la empresa a la que pertenece.</p>
+        </div>
+        <button type="button" class="btn primary" data-action="new-person" data-edit-only>+ Nueva persona</button>
+      </div>
+      <div class="toolbar">
+        <label class="search-box">
+          <span class="search-icon">⌕</span>
+          <input id="personSearch" type="search" placeholder="Buscar por nombre, cargo o carné">
+        </label>
+        <select id="personCompanyFilter" class="select-control"></select>
+        <span id="personCount" class="count-badge"></span>
+      </div>
+      <div id="personsList" class="people-list"></div>
+    </section>
+
+    <section id="view-imprimir" class="view">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">IMPRESIÓN</span>
+          <h1>Generar carnet</h1>
+          <p>Selecciona la persona y su empresa para preparar la impresión.</p>
+        </div>
+        <button type="button" class="btn secondary" data-action="preview-refresh">Actualizar vista previa</button>
+      </div>
+      <div class="print-layout">
+        <div class="panel form-panel">
+          <div class="panel-head">
+            <div>
+              <h2>Datos del carnet</h2>
+              <p>La empresa define el diseño de fondo.</p>
+            </div>
+          </div>
+          <div class="form-stack">
+            <label class="field">
+              <span>Empresa</span>
+              <select id="printCompany" class="select-control"></select>
+            </label>
+            <label class="field">
+              <span>Persona</span>
+              <select id="printPerson" class="select-control"></select>
+            </label>
+          </div>
+          <div id="printDetails" class="print-details"></div>
+          <button type="button" class="btn primary block" data-action="print-now">Imprimir carnet</button>
+          <p class="hint">Se imprimirán el frente y el reverso en tamaño 54 × 85.6 mm (vertical). También puedes elegir “Guardar como PDF” desde el diálogo de impresión.</p>
+        </div>
+        <div class="panel preview-panel">
+          <div class="panel-head">
+            <div>
+              <h2>Vista previa</h2>
+              <p>Así se verá el carnet al imprimirlo.</p>
+            </div>
+          </div>
+          <div id="previewCards" class="preview-cards"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-usuarios" class="view">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">ACCESOS</span>
+          <h1>Usuarios</h1>
+          <p>Crea accesos y elige quién puede editar carnets y quién solo imprime.</p>
+        </div>
+        <button type="button" class="btn primary" data-action="new-user" data-owner-only>+ Nuevo usuario</button>
+      </div>
+      <div class="toolbar">
+        <span id="userCount" class="count-badge"></span>
+      </div>
+      <div id="usersList" class="people-list"></div>
+    </section>
+  </main>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot" class="toast-root"></div>
+<div id="printArea" class="print-area"></div>
+<script src="app.js"></script>
+</body>
+</html>
